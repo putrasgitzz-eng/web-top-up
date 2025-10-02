@@ -1,0 +1,885 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Sigit Store - Top Up Game & Pulsa</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap');
+    
+    * {
+      font-family: 'Poppins', sans-serif;
+    }
+    
+    .gradient-bg {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    }
+    
+    .btn-primary {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      transition: all 0.3s ease;
+    }
+    
+    .btn-primary:hover {
+      background: linear-gradient(135deg, #5a6fd8 0%, #6a4190 100%);
+      transform: translateY(-2px);
+      box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+    }
+    
+    .status-badge {
+      padding: 4px 12px;
+      border-radius: 20px;
+      font-size: 12px;
+      font-weight: 500;
+    }
+    
+    .status-pending {
+      background-color: #fffbeb;
+      color: #f59e0b;
+    }
+    
+    .status-success {
+      background-color: #ecfdf5;
+      color: #10b981;
+    }
+    
+    .status-failed {
+      background-color: #fef2f2;
+      color: #ef4444;
+    }
+    
+    .transaction-item {
+      transition: all 0.3s ease;
+      border-left: 4px solid transparent;
+    }
+    
+    .transaction-item:hover {
+      background-color: #f8fafc;
+      border-left-color: #667eea;
+    }
+  </style>
+</head>
+<body class="bg-gray-50 min-h-screen flex flex-col">
+  <!-- Header -->
+  <header class="gradient-bg text-white shadow-lg">
+    <div class="container mx-auto px-4 py-4">
+      <div class="flex items-center justify-between">
+        <div class="flex items-center">
+          <i class="fas fa-gamepad text-2xl mr-3"></i>
+          <h1 class="text-2xl font-bold">Sigit Store</h1>
+        </div>
+        
+        <div class="flex items-center space-x-6">
+          <div class="hidden md:flex items-center space-x-2 bg-white/20 px-4 py-2 rounded-full">
+            <i class="fas fa-wallet"></i>
+            <span>Saldo: <span id="balance">Rp 0</span></span>
+          </div>
+          <button class="bg-white text-purple-700 px-4 py-2 rounded-lg font-medium hover:bg-purple-50 transition">
+            <i class="fas fa-user mr-2"></i>Login
+          </button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <main class="flex-1 container mx-auto px-4 py-8">
+    <div class="grid grid-cols-1 lg:grid-cols-3 gap-8">
+      <!-- Form Pemesanan -->
+      <div class="lg:col-span-2">
+        <div class="bg-white rounded-2xl shadow-xl p-6 md:p-8 mb-8">
+          <div class="flex items-center mb-6">
+            <div class="bg-purple-100 p-3 rounded-full mr-4">
+              <i class="fas fa-shopping-cart text-purple-600 text-xl"></i>
+            </div>
+            <h2 class="text-2xl font-bold text-gray-800">Buat Pesanan Baru</h2>
+          </div>
+          
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <!-- Kategori -->
+            <div>
+              <label class="block font-medium mb-2 text-gray-700">
+                <i class="fas fa-tags mr-2 text-purple-500"></i>Kategori
+              </label>
+              <div class="relative">
+                <select id="category" class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition appearance-none">
+                  <option value="game">Game</option>
+                  <option value="pulsa">Pulsa & Data</option>
+                </select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                  <i class="fas fa-chevron-down"></i>
+                </div>
+              </div>
+            </div>
+
+            <!-- Produk -->
+            <div>
+              <label class="block font-medium mb-2 text-gray-700">
+                <i class="fas fa-gamepad mr-2 text-purple-500"></i>Produk
+              </label>
+              <div class="relative">
+                <select id="product" class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition appearance-none"></select>
+                <div class="pointer-events-none absolute inset-y-0 right-0 flex items-center px-2 text-gray-700">
+                  <i class="fas fa-chevron-down"></i>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- User ID -->
+          <div class="mt-6">
+            <label class="block font-medium mb-2 text-gray-700">
+              <i class="fas fa-user mr-2 text-purple-500"></i>User ID
+            </label>
+            <input id="userId" type="text" class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition" placeholder="Masukkan User ID"/>
+            <p id="userIdHint" class="text-sm text-gray-500 mt-2"></p>
+            <p id="userIdError" class="text-sm text-red-500 mt-1 hidden"></p>
+          </div>
+
+          <!-- Denom -->
+          <div class="mt-6">
+            <label class="block font-medium mb-2 text-gray-700">
+              <i class="fas fa-coins mr-2 text-purple-500"></i>Pilih Nominal
+            </label>
+            <div id="denoms" class="grid grid-cols-2 md:grid-cols-3 gap-3"></div>
+            <p id="denomError" class="text-sm text-red-500 mt-2 hidden">Pilih nominal terlebih dahulu</p>
+          </div>
+
+          <!-- Email -->
+          <div class="mt-6">
+            <label class="block font-medium mb-2 text-gray-700">
+              <i class="fas fa-envelope mr-2 text-purple-500"></i>Email
+            </label>
+            <input id="email" type="email" class="w-full border border-gray-300 rounded-xl p-3 focus:ring-2 focus:ring-purple-500 focus:border-purple-500 transition" placeholder="Email untuk menerima struk"/>
+            <p id="emailError" class="text-sm text-red-500 mt-1 hidden"></p>
+          </div>
+
+          <!-- Metode Pembayaran -->
+          <div class="mt-6">
+            <label class="block font-medium mb-2 text-gray-700">
+              <i class="fas fa-credit-card mr-2 text-purple-500"></i>Metode Pembayaran
+            </label>
+            <div class="grid grid-cols-2 md:grid-cols-4 gap-3">
+              <div class="payment-method border border-gray-300 rounded-xl p-3 text-center cursor-pointer transition" data-value="dana">
+                <img src="https://via.placeholder.com/60x30/4C6EF5/FFFFFF?text=DANA" alt="DANA" class="h-7 mx-auto mb-2">
+                <span class="text-sm">DANA</span>
+              </div>
+              <div class="payment-method border border-gray-300 rounded-xl p-3 text-center cursor-pointer transition" data-value="gopay">
+                <img src="https://via.placeholder.com/60x30/00AAEE/FFFFFF?text=GoPay" alt="GoPay" class="h-7 mx-auto mb-2">
+                <span class="text-sm">GoPay</span>
+              </div>
+              <div class="payment-method border border-gray-300 rounded-xl p-3 text-center cursor-pointer transition" data-value="ovo">
+                <img src="https://via.placeholder.com/60x30/2355F6/FFFFFF?text=OVO" alt="OVO" class="h-7 mx-auto mb-2">
+                <span class="text-sm">OVO</span>
+              </div>
+              <div class="payment-method border border-gray-300 rounded-xl p-3 text-center cursor-pointer transition" data-value="qris">
+                <img src="https://via.placeholder.com/60x30/FF6B6B/FFFFFF?text=QRIS" alt="QRIS" class="h-7 mx-auto mb-2">
+                <span class="text-sm">QRIS</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Ringkasan -->
+          <div class="bg-gray-50 p-6 rounded-xl mt-8">
+            <h3 class="font-bold text-lg mb-4 text-gray-800">Ringkasan Pembayaran</h3>
+            <div class="space-y-3">
+              <div class="flex justify-between items-center">
+                <span class="text-gray-600">Harga:</span>
+                <span id="price" class="font-medium">Rp0</span>
+              </div>
+              <div class="flex justify-between items-center">
+                <span class="text-gray-600">Biaya Admin:</span>
+                <span id="fee" class="font-medium">Rp0</span>
+              </div>
+              <div class="flex justify-between items-center font-bold text-lg pt-3 border-t border-gray-200">
+                <span>Total:</span>
+                <span id="total" class="text-purple-600">Rp0</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Tombol Pesan -->
+          <button id="btnOrder" disabled class="btn-primary w-full text-white p-4 rounded-2xl disabled:opacity-50 disabled:cursor-not-allowed mt-6 shadow-md">
+            <span id="btnText">Buat Pesanan</span>
+            <div id="btnSpinner" class="hidden justify-center">
+              <i class="fas fa-spinner fa-spin"></i>
+              <span class="ml-2">Memproses...</span>
+            </div>
+          </button>
+        </div>
+      </div>
+
+      <!-- Panel Kanan: Status Pembayaran & Riwayat -->
+      <div class="lg:col-span-1">
+        <!-- Status Pembayaran -->
+        <div class="bg-white rounded-2xl shadow-xl p-6 mb-6">
+          <h2 class="text-xl font-bold text-gray-800 mb-4 flex items-center">
+            <i class="fas fa-money-bill-wave mr-2 text-purple-500"></i>
+            Status Pembayaran
+          </h2>
+          
+          <div id="paymentStatus" class="text-center py-8">
+            <i class="fas fa-receipt text-4xl text-gray-300 mb-3"></i>
+            <p class="text-gray-500">Belum ada transaksi</p>
+          </div>
+        </div>
+
+        <!-- Riwayat Transaksi -->
+        <div class="bg-white rounded-2xl shadow-xl p-6">
+          <div class="flex justify-between items-center mb-4">
+            <h2 class="text-xl font-bold text-gray-800 flex items-center">
+              <i class="fas fa-history mr-2 text-purple-500"></i>
+              Riwayat Transaksi
+            </h2>
+            <button id="clearHistory" class="text-sm text-purple-600 hover:text-purple-800">
+              <i class="fas fa-trash-alt mr-1"></i>Hapus
+            </button>
+          </div>
+          
+          <div id="transactionHistory" class="space-y-3 max-h-80 overflow-y-auto">
+            <p class="text-gray-500 text-center py-4">Belum ada riwayat transaksi</p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Modal Invoice -->
+  <div id="modal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto">
+      <div class="flex justify-between items-center border-b pb-3">
+        <h2 class="text-xl font-bold text-gray-800">
+          <i class="fas fa-receipt mr-2 text-purple-500"></i>Invoice Pembayaran
+        </h2>
+        <button id="closeModal" class="text-gray-500 hover:text-gray-700">
+          <i class="fas fa-times text-lg"></i>
+        </button>
+      </div>
+      
+      <div id="receipt" class="bg-gray-50 p-4 rounded-lg my-4 space-y-3"></div>
+      
+      <div class="bg-blue-50 p-3 rounded-lg border border-blue-100 mb-4">
+        <p class="text-sm text-blue-700 flex items-center">
+          <i class="fas fa-info-circle mr-2"></i>Pembayaran akan diproses setelah Anda menekan tombol Bayar
+        </p>
+      </div>
+      
+      <div class="flex justify-end gap-3 pt-2">
+        <button id="copyJson" class="px-4 py-2 bg-gray-100 text-gray-700 rounded-lg hover:bg-gray-200 transition flex items-center">
+          <i class="fas fa-copy mr-2"></i>Salin
+        </button>
+        <button id="confirmPayment" class="px-4 py-2 bg-green-600 text-white rounded-lg hover:bg-green-700 transition flex items-center">
+          <i class="fas fa-check mr-2"></i>Bayar Sekarang
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal Status Pembayaran -->
+  <div id="paymentModal" class="hidden fixed inset-0 bg-black/70 flex items-center justify-center z-50 p-4">
+    <div class="bg-white rounded-2xl p-6 max-w-md w-full text-center">
+      <div id="paymentStatusIcon" class="text-5xl mb-4">
+        <i class="fas fa-spinner fa-spin text-blue-500"></i>
+      </div>
+      <h2 id="paymentStatusTitle" class="text-xl font-bold mb-2">Memproses Pembayaran</h2>
+      <p id="paymentStatusMessage" class="text-gray-600 mb-4">Sedang memverifikasi pembayaran Anda...</p>
+      <div id="paymentDetails" class="bg-gray-50 p-4 rounded-lg mb-4 text-left space-y-2 hidden">
+        <!-- Detail pembayaran akan dimasukkan di sini -->
+      </div>
+      <button id="closePaymentModal" class="w-full bg-purple-600 text-white py-3 rounded-lg font-medium hover:bg-purple-700 transition">
+        Tutup
+      </button>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="hidden fixed bottom-4 right-4 bg-green-600 text-white px-4 py-3 rounded-xl shadow-lg transition-opacity z-50">
+    <div class="flex items-center">
+      <i class="fas fa-check-circle mr-2"></i>
+      <span id="toastMessage"></span>
+    </div>
+  </div>
+
+  <script>
+    // ----------- Data Produk ----------
+    const PRODUCTS = {
+      game: [
+        {
+          id: 'ml',
+          name: 'Mobile Legends',
+          hint: 'Masukkan User ID + Server ID. Contoh: 12345678(1234)',
+          denoms: [
+            { code: 'ml5', label: '5 Diamonds', price: 1500 },
+            { code: 'ml50', label: '50 Diamonds', price: 15000 },
+            { code: 'ml100', label: '100 Diamonds', price: 28000 },
+          ],
+        },
+        {
+          id: 'ff',
+          name: 'Free Fire',
+          hint: 'Masukkan Player ID.',
+          denoms: [
+            { code: 'ff50', label: '50 Diamonds', price: 8000 },
+            { code: 'ff100', label: '100 Diamonds', price: 15000 },
+          ],
+        }
+      ],
+      pulsa: [
+        {
+          id: 'telkomsel',
+          name: 'Telkomsel',
+          hint: 'Masukkan Nomor HP. Contoh: 08123456789',
+          denoms: [
+            { code: 'tsel10', label: '10.000', price: 12000 },
+            { code: 'tsel25', label: '25.000', price: 27000 },
+          ],
+        },
+        {
+          id: 'xl',
+          name: 'XL Axiata',
+          hint: 'Masukkan Nomor HP. Contoh: 087812345678',
+          denoms: [
+            { code: 'xl10', label: '10.000', price: 11500 },
+            { code: 'xl25', label: '25.000', price: 26500 },
+          ],
+        }
+      ],
+    };
+
+    // ----------- State ----------
+    const state = {
+      category: 'game',
+      productId: null,
+      denomCode: null,
+      price: 0,
+      fee: 500,
+      paymentMethod: 'dana',
+      balance: 0,
+      transactions: []
+    };
+
+    // ----------- Elements ----------
+    const qs = (sel) => document.querySelector(sel);
+    const qsa = (sel) => document.querySelectorAll(sel);
+    const categoryEl = qs('#category');
+    const productEl = qs('#product');
+    const userIdEl = qs('#userId');
+    const userIdHintEl = qs('#userIdHint');
+    const userIdErrorEl = qs('#userIdError');
+    const denomsEl = qs('#denoms');
+    const denomErrorEl = qs('#denomError');
+    const emailEl = qs('#email');
+    const emailErrorEl = qs('#emailError');
+    const priceEl = qs('#price');
+    const feeEl = qs('#fee');
+    const totalEl = qs('#total');
+    const btnOrder = qs('#btnOrder');
+    const btnText = qs('#btnText');
+    const btnSpinner = qs('#btnSpinner');
+    const receipt = qs('#receipt');
+    const toast = qs('#toast');
+    const toastMessage = qs('#toastMessage');
+    const balanceEl = qs('#balance');
+    const paymentStatusEl = qs('#paymentStatus');
+    const transactionHistoryEl = qs('#transactionHistory');
+    const clearHistoryBtn = qs('#clearHistory');
+
+    // ----------- Initialize ----------
+    function initApp() {
+      // Load data from localStorage
+      const savedBalance = localStorage.getItem('sigitStore_balance');
+      const savedTransactions = localStorage.getItem('sigitStore_transactions');
+      
+      if (savedBalance) {
+        state.balance = parseInt(savedBalance);
+        balanceEl.textContent = `Rp ${state.balance.toLocaleString('id-ID')}`;
+      }
+      
+      if (savedTransactions) {
+        state.transactions = JSON.parse(savedTransactions);
+        renderTransactionHistory();
+      }
+      
+      renderProducts();
+      setupEventListeners();
+    }
+
+    // ----------- Helpers ----------
+    const rp = (n) => 'Rp' + n.toLocaleString('id-ID');
+    
+    function showToast(message) {
+      toastMessage.textContent = message;
+      toast.classList.remove('hidden');
+      setTimeout(() => {
+        toast.classList.add('hidden');
+      }, 3000);
+    }
+
+    function saveToLocalStorage() {
+      localStorage.setItem('sigitStore_balance', state.balance);
+      localStorage.setItem('sigitStore_transactions', JSON.stringify(state.transactions));
+    }
+
+    // Validasi email
+    function isValidEmail(email) {
+      const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      return re.test(email);
+    }
+
+    // Validasi user ID berdasarkan produk
+    function validateUserId(userId, productId) {
+      if (userId.length < 3) return { valid: false, message: "User ID terlalu pendek" };
+      
+      if (productId === 'ml') {
+        if (!/^\d+(\(\d+\))?$/.test(userId)) {
+          return { valid: false, message: "Format User ID Mobile Legends tidak valid. Contoh: 12345678(1234)" };
+        }
+      } else if (productId === 'ff') {
+        if (!/^\d+$/.test(userId)) {
+          return { valid: false, message: "Player ID hanya boleh berisi angka" };
+        }
+      } else if (state.category === 'pulsa') {
+        if (!/^(\+62|62|0)8[1-9][0-9]{6,9}$/.test(userId)) {
+          return { valid: false, message: "Format nomor telepon tidak valid" };
+        }
+      }
+      
+      return { valid: true, message: "" };
+    }
+
+    // ----------- Render Functions ----------
+    function renderProducts() {
+      productEl.innerHTML = '';
+      PRODUCTS[state.category].forEach((p) => {
+        const opt = document.createElement('option');
+        opt.value = p.id;
+        opt.textContent = p.name;
+        productEl.appendChild(opt);
+      });
+      state.productId = PRODUCTS[state.category][0].id;
+      renderHintsAndDenoms();
+    }
+
+    function renderHintsAndDenoms() {
+      const prod = PRODUCTS[state.category].find((p) => p.id === state.productId);
+      userIdHintEl.textContent = prod?.hint || '';
+      denomsEl.innerHTML = '';
+      
+      if (prod && prod.denoms) {
+        prod.denoms.forEach((d) => {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'denom w-full text-left p-3 rounded-xl border border-gray-300 hover:border-purple-500 hover:bg-purple-50 transition';
+          btn.innerHTML = `
+            <div class='font-medium'>${d.label}</div>
+            <div class='text-sm text-gray-500'>${rp(d.price)}</div>
+          `;
+          btn.addEventListener('click', (e) => selectDenom(d, e));
+          denomsEl.appendChild(btn);
+        });
+      }
+
+      state.denomCode = null;
+      state.price = 0;
+      updateTotal();
+    }
+
+    function renderTransactionHistory() {
+      if (state.transactions.length === 0) {
+        transactionHistoryEl.innerHTML = '<p class="text-gray-500 text-center py-4">Belum ada riwayat transaksi</p>';
+        return;
+      }
+      
+      transactionHistoryEl.innerHTML = '';
+      state.transactions.slice().reverse().forEach(transaction => {
+        const statusClass = 
+          transaction.status === 'success' ? 'status-success' :
+          transaction.status === 'pending' ? 'status-pending' : 'status-failed';
+        
+        const statusText = 
+          transaction.status === 'success' ? 'Berhasil' :
+          transaction.status === 'pending' ? 'Pending' : 'Gagal';
+        
+        const item = document.createElement('div');
+        item.className = 'transaction-item p-3 border-b border-gray-100';
+        item.innerHTML = `
+          <div class="flex justify-between items-center">
+            <div>
+              <div class="font-medium">${transaction.productName} - ${transaction.denomName}</div>
+              <div class="text-sm text-gray-500">${transaction.orderId}</div>
+            </div>
+            <div class="text-right">
+              <div class="font-medium">${rp(transaction.total)}</div>
+              <div class="status-badge ${statusClass}">${statusText}</div>
+            </div>
+          </div>
+        `;
+        transactionHistoryEl.appendChild(item);
+      });
+    }
+
+    function renderPaymentStatus() {
+      if (state.transactions.length === 0) {
+        paymentStatusEl.innerHTML = `
+          <i class="fas fa-receipt text-4xl text-gray-300 mb-3"></i>
+          <p class="text-gray-500">Belum ada transaksi</p>
+        `;
+        return;
+      }
+      
+      const lastTransaction = state.transactions[state.transactions.length - 1];
+      const statusClass = 
+        lastTransaction.status === 'success' ? 'text-green-500' :
+        lastTransaction.status === 'pending' ? 'text-yellow-500' : 'text-red-500';
+      
+      const statusIcon = 
+        lastTransaction.status === 'success' ? 'fa-check-circle' :
+        lastTransaction.status === 'pending' ? 'fa-clock' : 'fa-times-circle';
+      
+      paymentStatusEl.innerHTML = `
+        <div class="text-center py-4">
+          <i class="fas ${statusIcon} text-4xl ${statusClass} mb-3"></i>
+          <h3 class="font-bold text-lg">${lastTransaction.productName}</h3>
+          <p class="text-gray-600">${lastTransaction.denomName}</p>
+          <p class="text-2xl font-bold my-3">${rp(lastTransaction.total)}</p>
+          <div class="status-badge ${statusClass.replace('text', 'status')} mx-auto">${lastTransaction.status === 'success' ? 'Berhasil' : lastTransaction.status === 'pending' ? 'Pending' : 'Gagal'}</div>
+          <p class="text-sm text-gray-500 mt-4">${lastTransaction.timestamp}</p>
+        </div>
+      `;
+    }
+
+    // ----------- Core Functions ----------
+    function selectDenom(denom, event) {
+      state.denomCode = denom.code;
+      state.price = denom.price;
+
+      qsa('.denom').forEach((b) =>
+        b.classList.remove('border-purple-500', 'bg-purple-50', 'ring-2', 'ring-purple-200')
+      );
+      event.currentTarget.classList.add('border-purple-500', 'bg-purple-50', 'ring-2', 'ring-purple-200');
+      denomErrorEl.classList.add('hidden');
+
+      updateTotal();
+    }
+
+    function updateTotal() {
+      priceEl.textContent = rp(state.price);
+      feeEl.textContent = rp(state.fee);
+      const total = (state.price || 0) + (state.fee || 0);
+      totalEl.textContent = rp(total);
+      
+      // Validasi input
+      const userIdValidation = validateUserId(userIdEl.value.trim(), state.productId);
+      const isEmailValid = isValidEmail(emailEl.value.trim());
+      
+      // Tampilkan error jika ada
+      if (userIdEl.value.trim() && !userIdValidation.valid) {
+        userIdErrorEl.textContent = userIdValidation.message;
+        userIdErrorEl.classList.remove('hidden');
+      } else {
+        userIdErrorEl.classList.add('hidden');
+      }
+      
+      if (emailEl.value.trim() && !isEmailValid) {
+        emailErrorEl.textContent = "Format email tidak valid";
+        emailErrorEl.classList.remove('hidden');
+      } else {
+        emailErrorEl.classList.add('hidden');
+      }
+      
+      // Cek apakah form valid
+      const valid = state.denomCode && 
+                   userIdEl.value.trim().length >= 3 && 
+                   userIdValidation.valid &&
+                   emailEl.value.trim() && 
+                   isEmailValid;
+      
+      btnOrder.disabled = !valid;
+    }
+
+    function processPayment() {
+      const product = PRODUCTS[state.category].find(p => p.id === state.productId);
+      const denom = product.denoms.find(d => d.code === state.denomCode);
+      const totalAmount = state.price + state.fee;
+      
+      // Simulasi proses pembayaran
+      const success = Math.random() > 0.3; // 70% success rate
+      const status = success ? 'success' : (Math.random() > 0.5 ? 'pending' : 'failed');
+      
+      const transaction = {
+        orderId: 'ORD' + Math.floor(100000 + Math.random() * 900000),
+        category: state.category,
+        product: state.productId,
+        productName: product.name,
+        denom: state.denomCode,
+        denomName: denom.label,
+        price: state.price,
+        fee: state.fee,
+        total: totalAmount,
+        payment: state.paymentMethod,
+        userId: userIdEl.value.trim(),
+        email: emailEl.value.trim(),
+        timestamp: new Date().toLocaleString('id-ID'),
+        status: status
+      };
+      
+      // Add to transactions
+      state.transactions.push(transaction);
+      
+      // Update balance if successful
+      if (status === 'success') {
+        state.balance += totalAmount;
+        balanceEl.textContent = `Rp ${state.balance.toLocaleString('id-ID')}`;
+      }
+      
+      // Save to localStorage
+      saveToLocalStorage();
+      
+      // Update UI
+      renderTransactionHistory();
+      renderPaymentStatus();
+      
+      return transaction;
+    }
+
+    function showPaymentResult(transaction) {
+      const modal = qs('#paymentModal');
+      const icon = qs('#paymentStatusIcon');
+      const title = qs('#paymentStatusTitle');
+      const message = qs('#paymentStatusMessage');
+      const details = qs('#paymentDetails');
+      
+      // Set content based on status
+      if (transaction.status === 'success') {
+        icon.innerHTML = '<i class="fas fa-check-circle text-green-500"></i>';
+        title.textContent = 'Pembayaran Berhasil!';
+        message.textContent = 'Pembayaran Anda telah berhasil diproses.';
+      } else if (transaction.status === 'pending') {
+        icon.innerHTML = '<i class="fas fa-clock text-yellow-500"></i>';
+        title.textContent = 'Pembayaran Pending';
+        message.textContent = 'Pembayaran Anda sedang diproses. Silakan tunggu konfirmasi.';
+      } else {
+        icon.innerHTML = '<i class="fas fa-times-circle text-red-500"></i>';
+        title.textContent = 'Pembayaran Gagal';
+        message.textContent = 'Pembayaran Anda gagal diproses. Silakan coba lagi.';
+      }
+      
+      // Add transaction details
+      details.innerHTML = `
+        <div class="flex justify-between">
+          <span>Order ID:</span>
+          <span class="font-medium">${transaction.orderId}</span>
+        </div>
+        <div class="flex justify-between">
+          <span>Produk:</span>
+          <span class="font-medium">${transaction.productName}</span>
+        </div>
+        <div class="flex justify-between">
+          <span>Nominal:</span>
+          <span class="font-medium">${transaction.denomName}</span>
+        </div>
+        <div class="flex justify-between">
+          <span>Total:</span>
+          <span class="font-medium">${rp(transaction.total)}</span>
+        </div>
+      `;
+      details.classList.remove('hidden');
+      
+      // Show modal
+      modal.classList.remove('hidden');
+    }
+
+    // ----------- Event Listeners ----------
+    function setupEventListeners() {
+      categoryEl.addEventListener('change', () => {
+        state.category = categoryEl.value;
+        renderProducts();
+        userIdEl.value = '';
+        emailEl.value = '';
+        updateTotal();
+      });
+
+      productEl.addEventListener('change', () => {
+        state.productId = productEl.value;
+        renderHintsAndDenoms();
+        userIdEl.value = '';
+        updateTotal();
+      });
+
+      userIdEl.addEventListener('input', updateTotal);
+      emailEl.addEventListener('input', updateTotal);
+
+      // Payment method selection
+      qsa('.payment-method').forEach(el => {
+        el.addEventListener('click', () => {
+          qsa('.payment-method').forEach(m => m.classList.remove('border-purple-500', 'bg-purple-50'));
+          el.classList.add('border-purple-500', 'bg-purple-50');
+          state.paymentMethod = el.dataset.value;
+        });
+      });
+
+      btnOrder.addEventListener('click', () => {
+        const userIdValidation = validateUserId(userIdEl.value.trim(), state.productId);
+        const isEmailValid = isValidEmail(emailEl.value.trim());
+        
+        if (!state.denomCode) {
+          denomErrorEl.classList.remove('hidden');
+          return;
+        }
+        
+        if (!userIdValidation.valid) {
+          userIdErrorEl.textContent = userIdValidation.message;
+          userIdErrorEl.classList.remove('hidden');
+          return;
+        }
+        
+        if (!isEmailValid) {
+          emailErrorEl.textContent = "Format email tidak valid";
+          emailErrorEl.classList.remove('hidden');
+          return;
+        }
+        
+        // Tampilkan loading state
+        btnText.classList.add('hidden');
+        btnSpinner.classList.remove('hidden');
+        
+        // Simulasikan proses
+        setTimeout(() => {
+          const product = PRODUCTS[state.category].find(p => p.id === state.productId);
+          const denom = product.denoms.find(d => d.code === state.denomCode);
+          
+          const invoice = {
+            category: state.category,
+            product: state.productId,
+            productName: product.name,
+            denom: state.denomCode,
+            denomName: denom.label,
+            price: state.price,
+            fee: state.fee,
+            total: state.price + state.fee,
+            payment: state.paymentMethod,
+            userId: userIdEl.value.trim(),
+            email: emailEl.value.trim(),
+            timestamp: new Date().toLocaleString('id-ID'),
+            orderId: 'ORD' + Math.floor(100000 + Math.random() * 900000)
+          };
+          
+          // Render receipt
+          receipt.innerHTML = `
+            <div class="space-y-2">
+              <div class="flex justify-between">
+                <span class="text-gray-600">Order ID:</span>
+                <span class="font-medium">${invoice.orderId}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Produk:</span>
+                <span class="font-medium">${invoice.productName}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Nominal:</span>
+                <span class="font-medium">${invoice.denomName}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">User ID:</span>
+                <span class="font-medium">${invoice.userId}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Email:</span>
+                <span class="font-medium">${invoice.email}</span>
+              </div>
+              <div class="flex justify-between">
+                <span class="text-gray-600">Metode Bayar:</span>
+                <span class="font-medium">${invoice.payment.toUpperCase()}</span>
+              </div>
+              <div class="flex justify-between pt-2 border-t border-gray-200">
+                <span class="text-gray-800 font-bold">Total:</span>
+                <span class="text-purple-600 font-bold">${rp(invoice.total)}</span>
+              </div>
+            </div>
+          `;
+          
+          qs('#modal').classList.remove('hidden');
+          
+          // Sembunyikan loading state
+          btnText.classList.remove('hidden');
+          btnSpinner.classList.add('hidden');
+        }, 1000);
+      });
+
+      qs('#closeModal').addEventListener('click', () => {
+        qs('#modal').classList.add('hidden');
+      });
+      
+      qs('#copyJson').addEventListener('click', () => {
+        const product = PRODUCTS[state.category].find(p => p.id === state.productId);
+        const denom = product.denoms.find(d => d.code === state.denomCode);
+        
+        const invoiceData = {
+          orderId: 'ORD' + Math.floor(100000 + Math.random() * 900000),
+          category: state.category,
+          product: state.productId,
+          productName: product.name,
+          denom: state.denomCode,
+          denomName: denom.label,
+          price: state.price,
+          fee: state.fee,
+          total: state.price + state.fee,
+          payment: state.paymentMethod,
+          userId: userIdEl.value.trim(),
+          email: emailEl.value.trim(),
+          timestamp: new Date().toISOString()
+        };
+        
+        navigator.clipboard.writeText(JSON.stringify(invoiceData, null, 2));
+        showToast('Invoice disalin ke clipboard!');
+      });
+      
+      qs('#confirmPayment').addEventListener('click', () => {
+        qs('#modal').classList.add('hidden');
+        
+        // Show processing modal
+        const modal = qs('#paymentModal');
+        modal.classList.remove('hidden');
+        
+        // Simulate payment processing
+        setTimeout(() => {
+          const transaction = processPayment();
+          showPaymentResult(transaction);
+          
+          // Reset form
+          userIdEl.value = '';
+          emailEl.value = '';
+          state.denomCode = null;
+          state.price = 0;
+          updateTotal();
+          
+          // Reset pilihan denom
+          qsa('.denom').forEach((b) =>
+            b.classList.remove('border-purple-500', 'bg-purple-50', 'ring-2', 'ring-purple-200')
+          );
+        }, 2000);
+      });
+
+      qs('#closePaymentModal').addEventListener('click', () => {
+        qs('#paymentModal').classList.add('hidden');
+      });
+
+      clearHistoryBtn.addEventListener('click', () => {
+        state.transactions = [];
+        renderTransactionHistory();
+        renderPaymentStatus();
+        saveToLocalStorage();
+        showToast('Riwayat transaksi telah dihapus');
+      });
+
+      // Set year for footer
+      qs('#year').textContent = new Date().getFullYear();
+    }
+
+    // Initialize the app
+    initApp();
+  </script>
+</body>
+</html>
